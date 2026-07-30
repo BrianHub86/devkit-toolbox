@@ -40,6 +40,7 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+/worktree/
 
 # Tencent Cloud EdgeOne
 .env
