@@ -320,11 +320,11 @@ export default function Home() {
         <div className="home-page">
           <section className="hero" id="top">
             <div className="hero-title">
-              <p className="eyebrow">THE EVERYDAY DEVELOPER DESK</p>
+              <p className="eyebrow">日常开发，一站处理</p>
               <h1>把常用工具放在<br /><em>一个标签页里</em></h1>
             </div>
             <div className="hero-note">
-              <p>少一点切换，多一点专注。日常转换、编码与调试，即开即用。</p>
+              <p>汇集 JSON、格式转换、编码、文本和 Android 资源等常用工具。少一点切换，多一点专注；所有数据都在浏览器本地处理。</p>
               <div className="stats"><span>{tools.length} 个工具</span><span>多实例标签</span><span>本地处理</span></div>
             </div>
           </section>

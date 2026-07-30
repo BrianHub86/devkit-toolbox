@@ -1,98 +1,91 @@
-# vinext-starter
+# DevKit 开发者工具箱
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+DevKit 是一个面向日常开发工作的在线工具箱，集中提供 JSON、编码转换、
+文本处理、格式化、哈希、正则、时间戳、Android 资源等常用能力。
 
-## Prerequisites
+所有工具默认在浏览器本地运行，输入内容不会上传到服务器。界面支持多实例标签页，
+可以同时打开多个工具，并为每个标签独立保留输入、选项和输出。
 
-- Node.js `>=22.13.0`
+## 主要功能
 
-## Quick Start
+- JSON 格式化、修复、比较、查询和类型转换
+- YAML、TOML、XML、CSV 与 SQL 处理
+- Base64、URL、JWT、哈希与密码生成
+- 时间戳、Cron、UUID、进制与正则工具
+- 文本比较、大小写转换、清理与 Markdown 预览
+- 颜色、二维码和 Android 资源辅助工具
+- 工具搜索、分类浏览、多实例标签和分类内自定义排序
+- 浏览器本地处理，保护输入数据隐私
+
+## 技术栈
+
+- Node.js 22.13 或更高版本
+- Next.js 16 与 React 19
+- TypeScript
+- vinext、Vite 与 Cloudflare Workers
+- Tailwind CSS 4
+- 可选的 Cloudflare D1、R2 与 Drizzle ORM 支持
+
+## 本地运行
 
 ```bash
 npm install
 npm run dev
+```
+
+开发服务器启动后，根据终端提示在浏览器中访问本地地址。
+
+## 构建与测试
+
+```bash
 npm run build
+npm test
+npm run lint
 ```
 
-This starter does not use `wrangler.jsonc`.
+常用命令：
 
-## Included Shape
+- `npm run dev`：启动本地开发环境
+- `npm run build`：生成生产构建
+- `npm run start`：启动生产构建
+- `npm test`：执行构建并运行页面渲染测试
+- `npm run lint`：检查代码规范
+- `npm run db:generate`：在数据库结构变化后生成 Drizzle 迁移
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+## 项目结构
 
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```text
+app/
+├── page.tsx          # 首页、标签页和主要工具工作区
+├── globals.css       # 全局界面样式
+└── tools/            # 工具定义、处理逻辑和专用工作台
+build/                # Sites 与 Vite 构建插件
+db/                   # 可选的 D1 数据库入口和结构
+public/               # 静态资源
+tests/                # 自动化测试
+worker/               # Cloudflare Worker 入口
+.openai/hosting.json  # OpenAI Sites 项目配置
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+新增通用工具时，可以在 `app/tools/` 下添加定义，并在
+`app/tools/registry.ts` 中完成注册。
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+## 数据与隐私
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+JSON、文本、编码、哈希等常用处理均在当前浏览器中完成。项目当前没有启用
+D1 数据库或 R2 对象存储，也不会主动将工具输入发送到服务器。
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+工具排序保存在浏览器的 `localStorage` 中，只影响当前浏览器。
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+## 部署
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+项目使用 `.openai/hosting.json` 关联 OpenAI Sites，并通过 vinext 构建为
+Cloudflare 兼容产物。部署前请先确认：
 
-## Useful Commands
+```bash
+npm install
+npm test
+```
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+如需启用 D1 或 R2，请同步更新 `.openai/hosting.json`、本地 Vite 模拟绑定
+以及相应的数据库或存储代码。
