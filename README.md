@@ -59,12 +59,10 @@ app/
 ├── page.tsx          # 首页、标签页和主要工具工作区
 ├── globals.css       # 全局界面样式
 └── tools/            # 工具定义、处理逻辑和专用工作台
-build/                # Sites 与 Vite 构建插件
 db/                   # 可选的 D1 数据库入口和结构
 public/               # 静态资源
 tests/                # 自动化测试
 worker/               # Cloudflare Worker 入口
-.openai/hosting.json  # OpenAI Sites 项目配置
 ```
 
 新增通用工具时，可以在 `app/tools/` 下添加定义，并在
@@ -79,13 +77,12 @@ D1 数据库或 R2 对象存储，也不会主动将工具输入发送到服务�
 
 ## 部署
 
-项目使用 `.openai/hosting.json` 关联 OpenAI Sites，并通过 vinext 构建为
-Cloudflare 兼容产物。部署前请先确认：
+项目通过 vinext 构建为 Cloudflare 兼容产物。部署前请先确认：
 
 ```bash
 npm install
 npm test
 ```
 
-如需启用 D1 或 R2，请同步更新 `.openai/hosting.json`、本地 Vite 模拟绑定
-以及相应的数据库或存储代码。
+如需启用 D1 或 R2，请在 Cloudflare 环境和 `vite.config.ts` 中配置对应绑定，
+并补充相应的数据库或存储代码。
