@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { copyText } from "./clipboard";
 import { jsonPathAtSelection, parseJsonSourceRanges } from "./json-source-map";
 import { TextDiffResult } from "./tools/diff/result-view";
 import { defaultOption, examples, jsonCompareExample, jsonMergeExample, jsonRepairExample, processTool, secondaryExamples, toolById, toolDefinitions, toolGroups, tools } from "./tools/registry";
@@ -208,7 +209,7 @@ export default function Home() {
 
   async function copyOutput(tab: ToolTab) {
     if (!tab.output) return;
-    await navigator.clipboard.writeText(tab.output);
+    await copyText(tab.output);
     setCopiedTab(tab.key);
     window.setTimeout(() => setCopiedTab((key) => key === tab.key ? null : key), 1600);
   }
@@ -1012,7 +1013,7 @@ function JsonOutputPanel({ output, copied, copy, activePath, syncVersion, panelH
 
   async function copyQueryResult(kind: "values" | "paths") {
     const content = kind === "values" ? queryResultValue : searchState.matches.map((match) => match.path);
-    await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
+    await copyText(JSON.stringify(content, null, 2));
     setCopiedQueryResult(kind);
     window.setTimeout(() => setCopiedQueryResult((current) => current === kind ? null : current), 1500);
   }
